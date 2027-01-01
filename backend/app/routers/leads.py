@@ -11,7 +11,7 @@ from uuid import uuid4, UUID
 
 from ..ai import qualify_lead
 from ..database.connection import get_db
-from ..database.models import Lead
+from ..database.models import Lead, LeadActivity
 
 
 router = APIRouter(
@@ -30,6 +30,15 @@ class LeadCreate(BaseModel):
     phone: str = Field(..., min_length=10)
     company: Optional[str] = None
     requirements: str = Field(..., min_length=5)
+    budget: Optional[float] = Field(default=None, ge=0)
+
+
+class LeadUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2)
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = Field(default=None, min_length=10)
+    company: Optional[str] = None
+    requirements: Optional[str] = Field(default=None, min_length=5)
     budget: Optional[float] = Field(default=None, ge=0)
 
 
@@ -60,26 +69,28 @@ def format_lead(lead):
     }
 
 
-def find_lead(db: Session, lead_id: str):
+def record_activity(db, lead_id, activity_type, description):
+    activity = LeadActivity(
+        activity_id=uuid4(),
+        lead_id=lead_id,
+        activity_type=activity_type,
+        description=description
+    )
+    db.add(activity)
 
+
+def find_lead(db: Session, lead_id: str):
     try:
         parsed_id = UUID(lead_id)
-
     except ValueError:
-        raise HTTPException(
-            status_code=404,
-            detail="Lead not found"
-        )
+        raise HTTPException(status_code=404, detail="Lead not found")
 
     lead = db.query(Lead).filter(
         Lead.lead_id == parsed_id
     ).first()
 
     if not lead:
-        raise HTTPException(
-            status_code=404,
-            detail="Lead not found"
-        )
+        raise HTTPException(status_code=404, detail="Lead not found")
 
     return lead
 
@@ -93,7 +104,6 @@ def create_lead(
     lead: LeadCreate,
     db: Session = Depends(get_db)
 ):
-
     existing_lead = db.query(Lead).filter(
         func.lower(Lead.email) == lead.email.lower()
     ).first()
@@ -106,7 +116,6 @@ def create_lead(
 
     try:
         ai_result = qualify_lead(lead)
-
     except Exception:
         raise HTTPException(
             status_code=502,
@@ -131,6 +140,15 @@ def create_lead(
 
     try:
         db.add(new_lead)
+        db.flush()
+
+        record_activity(
+            db,
+            new_lead.lead_id,
+            "created",
+            "Lead created and AI-qualified."
+        )
+
         db.commit()
         db.refresh(new_lead)
 
@@ -177,10 +195,8 @@ def get_all_leads(
     sort_by: str = Query(default="newest"),
     db: Session = Depends(get_db)
 ):
-
     query = db.query(Lead)
 
-    # Search by name, email or company
     if search and search.strip():
         search_term = f"%{search.strip()}%"
 
@@ -192,9 +208,7 @@ def get_all_leads(
             )
         )
 
-    # Category filter
     if category and category.lower() != "all":
-
         allowed_categories = ["hot", "warm", "cold"]
 
         if category.lower() not in allowed_categories:
@@ -207,9 +221,7 @@ def get_all_leads(
             func.lower(Lead.category) == category.lower()
         )
 
-    # Priority filter
     if priority and priority.lower() != "all":
-
         allowed_priorities = ["high", "medium", "low"]
 
         if priority.lower() not in allowed_priorities:
@@ -222,7 +234,6 @@ def get_all_leads(
             func.lower(Lead.priority) == priority.lower()
         )
 
-    # Sorting
     sort_options = {
         "newest": Lead.created_at.desc(),
         "oldest": Lead.created_at.asc(),
@@ -247,6 +258,91 @@ def get_all_leads(
 
 
 # -------------------------------
+# EDIT LEAD DETAILS
+# PATCH /api/leads/{lead_id}
+# -------------------------------
+
+@router.patch("/{lead_id}")
+def update_lead(
+    lead_id: str,
+    lead_data: LeadUpdate,
+    db: Session = Depends(get_db)
+):
+    lead = find_lead(db, lead_id)
+    changes = lead_data.dict(exclude_unset=True)
+
+    if not changes:
+        raise HTTPException(
+            status_code=400,
+            detail="No changes provided"
+        )
+
+    # These fields cannot be empty or null
+    required_fields = ["name", "email", "phone", "requirements"]
+
+    for field in required_fields:
+        if field in changes and changes[field] is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{field} cannot be empty"
+            )
+
+    # Prevent duplicate email addresses
+    if "email" in changes:
+        existing_lead = db.query(Lead).filter(
+            func.lower(Lead.email) == str(changes["email"]).lower(),
+            Lead.lead_id != lead.lead_id
+        ).first()
+
+        if existing_lead:
+            raise HTTPException(
+                status_code=409,
+                detail="Another lead already uses this email"
+            )
+
+    changed_fields = []
+
+    try:
+        for field, value in changes.items():
+            if field == "email" and value is not None:
+                value = str(value)
+
+            old_value = getattr(lead, field)
+
+            if str(old_value) != str(value):
+                setattr(lead, field, value)
+                changed_fields.append(field)
+
+        if not changed_fields:
+            return {
+                "message": "No changes detected",
+                "lead": format_lead(lead)
+            }
+
+        record_activity(
+            db,
+            lead.lead_id,
+            "updated",
+            "Updated lead details: " + ", ".join(changed_fields)
+        )
+
+        db.commit()
+        db.refresh(lead)
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update lead"
+        )
+
+    return {
+        "message": "Lead updated successfully",
+        "lead": format_lead(lead)
+    }
+
+
+# -------------------------------
 # UPDATE LEAD STATUS
 # -------------------------------
 
@@ -256,7 +352,6 @@ def update_lead_status(
     status_data: LeadStatusUpdate,
     db: Session = Depends(get_db)
 ):
-
     allowed_statuses = [
         "New",
         "Contacted",
@@ -274,16 +369,24 @@ def update_lead_status(
         )
 
     lead = find_lead(db, lead_id)
+    old_status = lead.status
 
     try:
-        lead.status = new_status
+        if old_status != new_status:
+            lead.status = new_status
+
+            record_activity(
+                db,
+                lead.lead_id,
+                "status_changed",
+                f"Lead status changed from {old_status} to {new_status}."
+            )
 
         db.commit()
         db.refresh(lead)
 
     except Exception:
         db.rollback()
-
         raise HTTPException(
             status_code=500,
             detail="Failed to update lead status"
@@ -296,6 +399,41 @@ def update_lead_status(
 
 
 # -------------------------------
+# GET LEAD ACTIVITY TIMELINE
+# -------------------------------
+
+@router.get("/{lead_id}/activities")
+def get_lead_activities(
+    lead_id: str,
+    db: Session = Depends(get_db)
+):
+    lead = find_lead(db, lead_id)
+
+    activities = db.query(LeadActivity).filter(
+        LeadActivity.lead_id == lead.lead_id
+    ).order_by(
+        LeadActivity.created_at.desc()
+    ).all()
+
+    return {
+        "lead_id": str(lead.lead_id),
+        "total_activities": len(activities),
+        "activities": [
+            {
+                "activity_id": str(activity.activity_id),
+                "activity_type": activity.activity_type,
+                "description": activity.description,
+                "created_at": (
+                    activity.created_at.isoformat()
+                    if activity.created_at else None
+                )
+            }
+            for activity in activities
+        ]
+    }
+
+
+# -------------------------------
 # DELETE LEAD
 # -------------------------------
 
@@ -304,16 +442,19 @@ def delete_lead(
     lead_id: str,
     db: Session = Depends(get_db)
 ):
-
     lead = find_lead(db, lead_id)
 
     try:
+        # Delete associated activities first
+        db.query(LeadActivity).filter(
+            LeadActivity.lead_id == lead.lead_id
+        ).delete(synchronize_session=False)
+
         db.delete(lead)
         db.commit()
 
     except Exception:
         db.rollback()
-
         raise HTTPException(
             status_code=500,
             detail="Failed to delete lead"
@@ -334,7 +475,5 @@ def get_lead(
     lead_id: str,
     db: Session = Depends(get_db)
 ):
-
     lead = find_lead(db, lead_id)
-
     return format_lead(lead)
