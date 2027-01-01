@@ -38,6 +38,23 @@ function App() {
   const [submitting, setSubmitting] = useState(false)
   const [busyLeadId, setBusyLeadId] = useState(null)
 
+  // Edit Lead state
+  const [isEditingLead, setIsEditingLead] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    requirements: '',
+    budget: '',
+  })
+
+  // Lead activity timeline state
+  const [activities, setActivities] = useState([])
+  const [activitiesLoading, setActivitiesLoading] = useState(false)
+  const [activityError, setActivityError] = useState('')
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -314,6 +331,123 @@ function App() {
       setSubmitting(false)
     }
   }
+
+  // Start editing the currently selected lead
+  const handleStartEdit = () => {
+    if (!selectedLead) return
+
+    setEditForm({
+      name: selectedLead.name || '',
+      email: selectedLead.email || '',
+      phone: selectedLead.phone || '',
+      company: selectedLead.company || '',
+      requirements: selectedLead.requirements || '',
+      budget: selectedLead.budget ?? '',
+    })
+
+    setIsEditingLead(true)
+  }
+
+  // Handle edit form input changes
+  const handleEditInputChange = (e) => {
+    const { name, value } = e.target
+    setEditForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
+  // Save edited lead details
+  const handleSaveLeadEdit = async (e) => {
+    e.preventDefault()
+    if (!selectedLead) return
+
+    const leadId = selectedLead.lead_id || selectedLead.id
+    if (!leadId) {
+      setError('Cannot update this lead because its ID is missing.')
+      return
+    }
+
+    try {
+      setSavingEdit(true)
+      setError('')
+
+      const response = await fetch(`${API_URL}${leadId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          accept: 'application/json',
+        },
+        body: JSON.stringify({
+          ...editForm,
+          budget: editForm.budget === '' ? null : Number(editForm.budget),
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || data.message || 'Unable to update lead details.'
+        )
+      }
+
+      const updatedLead = {
+        ...selectedLead,
+        ...(data.lead || data),
+        ...editForm,
+        budget: editForm.budget === '' ? null : Number(editForm.budget),
+      }
+
+      setSelectedLead(updatedLead)
+      setIsEditingLead(false)
+
+      await fetchLeads()
+      setRefreshKey((previous) => previous + 1)
+    } catch (err) {
+      console.error('Edit lead error:', err)
+      setError(err.message || 'Unable to update lead details.')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  // Load activity history whenever the selected lead changes or is updated
+  useEffect(() => {
+    if (!selectedLead) {
+      setActivities([])
+      setActivityError('')
+      return
+    }
+
+    const leadId = selectedLead.lead_id || selectedLead.id
+    if (!leadId) {
+      setActivities([])
+      return
+    }
+
+    const fetchActivities = async () => {
+      try {
+        setActivitiesLoading(true)
+        setActivityError('')
+
+        const response = await fetch(`${API_URL}${leadId}/activities`)
+        if (!response.ok) {
+          throw new Error('Unable to load activity history.')
+        }
+
+        const data = await response.json()
+        setActivities(data.activities || [])
+      } catch (err) {
+        console.error('Activity history error:', err)
+        setActivityError('Unable to load activity history.')
+      } finally {
+        setActivitiesLoading(false)
+      }
+    }
+
+    fetchActivities()
+  }, [selectedLead?.lead_id, selectedLead?.id, refreshKey])
 
   // Dashboard statistics
   const totalLeads = leads.length
@@ -1150,7 +1284,12 @@ function App() {
       {selectedLead && (
         <div
           className="modal-overlay"
-          onClick={() => setSelectedLead(null)}
+          onClick={() => {
+            if (!savingEdit) {
+              setSelectedLead(null)
+              setIsEditingLead(false)
+            }
+          }}
         >
 
           <div
@@ -1165,15 +1304,117 @@ function App() {
                 <p>Complete lead information and AI insights.</p>
               </div>
 
-              <button
-                className="close-btn"
-                onClick={() => setSelectedLead(null)}
-              >
-                ×
-              </button>
+              <div className="modal-header-actions">
+                {!isEditingLead && (
+                  <button
+                    type="button"
+                    className="edit-lead-btn"
+                    onClick={handleStartEdit}
+                  >
+                    ✎ Edit Lead
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="close-btn"
+                  onClick={() => {
+                    if (!savingEdit) {
+                      setSelectedLead(null)
+                      setIsEditingLead(false)
+                    }
+                  }}
+                  disabled={savingEdit}
+                >
+                  ×
+                </button>
+              </div>
 
             </div>
 
+            {isEditingLead ? (
+              <form className="edit-lead-form" onSubmit={handleSaveLeadEdit}>
+                <h3>Edit Lead Information</h3>
+
+                <label htmlFor="edit-lead-name">Full Name</label>
+                <input
+                  id="edit-lead-name"
+                  type="text"
+                  name="name"
+                  value={editForm.name}
+                  onChange={handleEditInputChange}
+                  required
+                />
+
+                <label htmlFor="edit-lead-email">Email Address</label>
+                <input
+                  id="edit-lead-email"
+                  type="email"
+                  name="email"
+                  value={editForm.email}
+                  onChange={handleEditInputChange}
+                  required
+                />
+
+                <label htmlFor="edit-lead-phone">Phone Number</label>
+                <input
+                  id="edit-lead-phone"
+                  type="tel"
+                  name="phone"
+                  value={editForm.phone}
+                  onChange={handleEditInputChange}
+                  required
+                />
+
+                <label htmlFor="edit-lead-company">Company</label>
+                <input
+                  id="edit-lead-company"
+                  type="text"
+                  name="company"
+                  value={editForm.company}
+                  onChange={handleEditInputChange}
+                />
+
+                <label htmlFor="edit-lead-requirements">Requirements</label>
+                <textarea
+                  id="edit-lead-requirements"
+                  name="requirements"
+                  value={editForm.requirements}
+                  onChange={handleEditInputChange}
+                  required
+                />
+
+                <label htmlFor="edit-lead-budget">Budget (INR ₹)</label>
+                <input
+                  id="edit-lead-budget"
+                  type="number"
+                  name="budget"
+                  min="0"
+                  value={editForm.budget}
+                  onChange={handleEditInputChange}
+                />
+
+                <div className="edit-form-actions">
+                  <button
+                    type="button"
+                    className="refresh-btn"
+                    onClick={() => setIsEditingLead(false)}
+                    disabled={savingEdit}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="primary-btn"
+                    disabled={savingEdit}
+                  >
+                    {savingEdit ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
             <div className="details-profile">
 
               <div className="details-avatar">
@@ -1189,11 +1430,22 @@ function App() {
 
             <div className="details-stats">
 
-              <div>
-                <span>AI Score</span>
+              <div className="ai-score-stat">
+                <span>AI Qualification Score</span>
                 <strong>
                   {Number(selectedLead.score || 0)}/100
                 </strong>
+                <div className="details-score-track">
+                  <div
+                    className="details-score-fill"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(0, Number(selectedLead.score || 0))
+                      )}%`,
+                    }}
+                  />
+                </div>
               </div>
 
               <div>
@@ -1213,11 +1465,25 @@ function App() {
               <h3>Contact Information</h3>
 
               <p>
-                <strong>Email:</strong> {selectedLead.email || 'N/A'}
+                <strong>Email:</strong>{' '}
+                {selectedLead.email ? (
+                  <a href={`mailto:${selectedLead.email}`}>
+                    {selectedLead.email}
+                  </a>
+                ) : (
+                  'N/A'
+                )}
               </p>
 
               <p>
-                <strong>Phone:</strong> {selectedLead.phone || 'N/A'}
+                <strong>Phone:</strong>{' '}
+                {selectedLead.phone ? (
+                  <a href={`tel:${selectedLead.phone}`}>
+                    {selectedLead.phone}
+                  </a>
+                ) : (
+                  'N/A'
+                )}
               </p>
 
               <p>
@@ -1285,6 +1551,54 @@ function App() {
               <p>{getNextAction(selectedLead)}</p>
 
             </div>
+
+            <div className="details-section activity-timeline">
+
+              <h3>◷ Activity Timeline</h3>
+
+              {activitiesLoading ? (
+                <p>Loading activity history...</p>
+              ) : activityError ? (
+                <p>{activityError}</p>
+              ) : activities.length === 0 ? (
+                <p>No activity recorded yet.</p>
+              ) : (
+                <div className="activity-list">
+                  {activities.map((activity) => (
+                    <div
+                      className="activity-item"
+                      key={activity.activity_id}
+                    >
+                      <span className="activity-dot"></span>
+
+                      <div>
+                        <strong>
+                          {String(activity.activity_type || 'activity')
+                            .replaceAll('_', ' ')
+                            .replace(/\b\w/g, (letter) =>
+                              letter.toUpperCase()
+                            )}
+                        </strong>
+
+                        <p>{activity.description}</p>
+
+                        <small>
+                          {activity.created_at
+                            ? new Date(activity.created_at).toLocaleString(
+                                'en-IN'
+                              )
+                            : 'Date unavailable'}
+                        </small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            </div>
+
+              </>
+            )}
 
           </div>
 
