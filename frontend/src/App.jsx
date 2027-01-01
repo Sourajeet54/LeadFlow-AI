@@ -17,7 +17,7 @@ import {
 
 import './App.css'
 
-const API_URL = 'http://127.0.0.1:8000/api/leads/'
+const API_URL = 'https://leadflow-ai-backend-d93e.onrender.com/api/leads/'
 const COLORS = ['#6366f1', '#f59e0b', '#ef4444', '#10b981']
 
 function App() {
