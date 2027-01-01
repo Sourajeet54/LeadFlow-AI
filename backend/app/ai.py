@@ -6,11 +6,9 @@ from pathlib import Path
 from groq import Groq
 from dotenv import load_dotenv
 
-
-# Load environment variables from LeadFlow-AI/.env
+# Load environment variables
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
-
 
 # Initialize Groq client
 api_key = os.getenv("GROQ_API_KEY")
@@ -25,47 +23,43 @@ client = Groq(api_key=api_key)
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 
-# AI-powered lead qualification
 def qualify_lead(lead):
 
     prompt = f"""
     You are an expert business lead qualification AI.
 
-    Analyze this customer lead carefully:
+    Analyze this customer lead:
 
     Name: {lead.name}
     Company: {lead.company}
     Requirements: {lead.requirements}
-    Budget: ₹{lead.budget} INR (Indian Rupees)
+    Budget: INR {lead.budget}
 
-    IMPORTANT CURRENCY RULES:
-    - All budget values are in Indian Rupees (INR).
-    - Never interpret the budget as USD or any other currency.
-    - Always refer to the budget using ₹ or INR.
-    - Do not convert the budget into another currency.
+    All budgets are in Indian Rupees (INR).
+    Never convert currencies.
 
-    Evaluate the lead based on:
-    1. Customer requirements and buying intent.
-    2. Available budget.
-    3. Business potential.
-    4. Urgency and clarity of requirements.
+    Evaluate:
+    1. Buying intent
+    2. Available budget
+    3. Business potential
+    4. Urgency and clarity
 
-    Return JSON containing exactly these fields:
+    Return JSON with exactly these fields:
 
     {{
         "category": "Hot, Warm, or Cold",
         "priority": "High, Medium, or Low",
         "score": 0,
-        "reasoning": "Detailed reason for classification, mentioning the budget in INR",
+        "reasoning": "Professional explanation",
         "next_action": "Recommended business action"
     }}
 
     Rules:
-    - Score must be an integer between 0 and 100.
-    - Hot leads generally have strong buying intent and high potential.
-    - Warm leads show interest but may need further nurturing.
-    - Cold leads have weak buying intent or low business potential.
-    - Keep the reasoning professional and concise.
+    - Score must be an integer from 0 to 100.
+    - Hot: strong buying intent and high business potential.
+    - Warm: moderate interest or further nurturing required.
+    - Cold: weak buying intent or low business potential.
+    - Priority must independently reflect urgency.
     - Return only valid JSON.
     """
 
@@ -76,7 +70,7 @@ def qualify_lead(lead):
                 "role": "system",
                 "content": (
                     "You are an intelligent CRM lead qualification "
-                    "assistant. All customer budgets are in Indian Rupees."
+                    "assistant. All budgets are in Indian Rupees."
                 )
             },
             {
@@ -88,7 +82,20 @@ def qualify_lead(lead):
     )
 
     result = response.choices[0].message.content
-
     ai_result = json.loads(result)
+
+    # Validate and normalize AI output
+    score = int(ai_result["score"])
+    score = max(0, min(100, score))
+
+    if score >= 75:
+        category = "Hot"
+    elif score >= 40:
+        category = "Warm"
+    else:
+        category = "Cold"
+
+    ai_result["score"] = score
+    ai_result["category"] = category
 
     return ai_result
