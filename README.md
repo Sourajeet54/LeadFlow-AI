@@ -54,37 +54,49 @@ LeadFlow AI categorizes prospects based on their qualification score.
 
 The system also assigns a priority level to help businesses identify and focus on important opportunities.
 
+---
+
 ## Screenshots
 
-### Dashboard Overview
+### 1. Dashboard Overview
 
 ![Dashboard Overview](docs/screenshots/dashboard.png)
 
-### Dashboard Views
+### 2. Dashboard Views
+
+**Dashboard View 1**
 
 ![Dashboard View 1](docs/screenshots/dashboard-1.png)
 
+**Dashboard View 2**
+
 ![Dashboard View 2](docs/screenshots/dashboard-2.png)
+
+**Dashboard View 3**
 
 ![Dashboard View 3](docs/screenshots/dashboard-3.png)
 
+**Dashboard View 4**
+
 ![Dashboard View 4](docs/screenshots/dashboard-4.png)
 
-### Lead Analytics
+### 3. Lead Analytics
 
 ![Lead Analytics](docs/screenshots/analytics.png)
 
-### Lead Management
+### 4. Lead Management
 
 ![Lead Management](docs/screenshots/leads.png)
 
-### Lead Details and AI Insights
+### 5. Lead Details and AI Insights
 
 ![Lead Details and AI Insights](docs/screenshots/lead-details.png)
 
-### API Documentation
+### 6. API Documentation
 
 ![FastAPI Swagger API Documentation](docs/screenshots/api-docs.png)
+
+---
 
 ## System Architecture
 
@@ -92,9 +104,11 @@ The system also assigns a priority level to help businesses identify and focus o
 flowchart TD
     A[User] --> B[React Frontend]
     B --> C[FastAPI Backend]
+
     C --> D[PostgreSQL Database]
     C --> E[Groq AI API]
     C --> F[n8n Workflow Automation]
+
     F --> G[Gmail Notifications]
 ```
 
@@ -113,6 +127,7 @@ flowchart TD
 | Version Control | Git, GitHub |
 | Frontend Deployment | Vercel |
 | Backend Deployment | Render |
+| Database Hosting | Neon PostgreSQL |
 
 ## Project Structure
 
@@ -236,6 +251,8 @@ npm run dev
 
 Open the local Vite URL displayed in your terminal.
 
+---
+
 ## API Overview
 
 The backend exposes RESTful endpoints for lead management.
@@ -281,11 +298,11 @@ The application is deployed using separate frontend and backend hosting services
 | Workflow Automation | n8n Cloud |
 | Email Notifications | Gmail |
 
-**Live Links:**
+### Live Deployment Links
 
-- Frontend: https://lead-flow-ai-ashen.vercel.app/
-- Backend: https://leadflow-ai-backend-d93e.onrender.com
-- API Documentation: https://leadflow-ai-backend-d93e.onrender.com/docs
+- **Frontend:** [https://lead-flow-ai-ashen.vercel.app/](https://lead-flow-ai-ashen.vercel.app/)
+- **Backend:** [https://leadflow-ai-backend-d93e.onrender.com](https://leadflow-ai-backend-d93e.onrender.com)
+- **API Documentation:** [https://leadflow-ai-backend-d93e.onrender.com/docs](https://leadflow-ai-backend-d93e.onrender.com/docs)
 
 For production deployment, configure the required environment variables securely on the hosting platforms, allow the frontend domain through backend CORS settings, and ensure the frontend communicates with the deployed backend API.
 
@@ -304,8 +321,8 @@ For production deployment, configure the required environment variables securely
 
 **Sourajeet Raha**
 
-- GitHub: https://github.com/Sourajeet54
-- LinkedIn: https://www.linkedin.com/in/sourajeet-raha-40a589278/
+- **GitHub:** [https://github.com/Sourajeet54](https://github.com/Sourajeet54)
+- **LinkedIn:** [https://www.linkedin.com/in/sourajeet-raha-40a589278/](https://www.linkedin.com/in/sourajeet-raha-40a589278/)
 
 ---
 
