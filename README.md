@@ -1,4 +1,4 @@
-﻿# LeadFlow AI â€“ Intelligent CRM Automation System
+﻿# LeadFlow AI Intelligent CRM Automation System
 
 An AI-powered CRM platform that automates lead qualification, scoring, prioritization, and notifications using Generative AI and workflow automation.
 
