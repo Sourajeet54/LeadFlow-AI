@@ -1,4 +1,4 @@
-# LeadFlow AI – Intelligent CRM Automation System
+﻿# LeadFlow AI â€“ Intelligent CRM Automation System
 
 An AI-powered CRM platform that automates lead qualification, scoring, prioritization, and notifications using Generative AI and workflow automation.
 
@@ -48,9 +48,9 @@ LeadFlow AI categorizes prospects based on their qualification score.
 
 | Score Range | Category |
 |---|---|
-| 75–100 | Hot |
-| 40–74 | Warm |
-| 0–39 | Cold |
+| 75â€“100 | Hot |
+| 40â€“74 | Warm |
+| 0â€“39 | Cold |
 
 The system also assigns a priority level to help businesses identify and focus on important opportunities.
 
@@ -60,7 +60,6 @@ The system also assigns a priority level to help businesses identify and focus o
 
 ### 1. Dashboard Overview
 
-![Dashboard Overview](docs/screenshots/dashboard.png)
 
 ### 2. Dashboard Views
 
@@ -133,42 +132,42 @@ flowchart TD
 
 ```text
 LeadFlow-AI/
-│
-├── backend/
-│   ├── app/
-│   │   ├── ai.py
-│   │   ├── main.py
-│   │   ├── database/
-│   │   │   ├── connection.py
-│   │   │   └── models.py
-│   │   └── routers/
-│   │       └── leads.py
-│   │
-│   ├── requirements.txt
-│   └── test_db.py
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── App.jsx
-│       ├── App.css
-│       ├── index.css
-│       └── main.jsx
-│
-├── docs/
-│   └── screenshots/
-│       ├── dashboard.png
-│       ├── dashboard-1.png
-│       ├── dashboard-2.png
-│       ├── dashboard-3.png
-│       ├── dashboard-4.png
-│       ├── analytics.png
-│       ├── leads.png
-│       ├── lead-details.png
-│       └── api-docs.png
-│
-├── .gitignore
-└── README.md
+â”‚
+â”œâ”€â”€ backend/
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ ai.py
+â”‚   â”‚   â”œâ”€â”€ main.py
+â”‚   â”‚   â”œâ”€â”€ database/
+â”‚   â”‚   â”‚   â”œâ”€â”€ connection.py
+â”‚   â”‚   â”‚   â””â”€â”€ models.py
+â”‚   â”‚   â””â”€â”€ routers/
+â”‚   â”‚       â””â”€â”€ leads.py
+â”‚   â”‚
+â”‚   â”œâ”€â”€ requirements.txt
+â”‚   â””â”€â”€ test_db.py
+â”‚
+â”œâ”€â”€ frontend/
+â”‚   â”œâ”€â”€ public/
+â”‚   â””â”€â”€ src/
+â”‚       â”œâ”€â”€ App.jsx
+â”‚       â”œâ”€â”€ App.css
+â”‚       â”œâ”€â”€ index.css
+â”‚       â””â”€â”€ main.jsx
+â”‚
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ screenshots/
+â”‚       â”œâ”€â”€ dashboard.png
+â”‚       â”œâ”€â”€ dashboard-1.png
+â”‚       â”œâ”€â”€ dashboard-2.png
+â”‚       â”œâ”€â”€ dashboard-3.png
+â”‚       â”œâ”€â”€ dashboard-4.png
+â”‚       â”œâ”€â”€ analytics.png
+â”‚       â”œâ”€â”€ leads.png
+â”‚       â”œâ”€â”€ lead-details.png
+â”‚       â””â”€â”€ api-docs.png
+â”‚
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
 ```
 
 ## Getting Started
@@ -326,4 +325,4 @@ For production deployment, configure the required environment variables securely
 
 ---
 
-If you find this project useful, consider giving the repository a ⭐.
+If you find this project useful, consider giving the repository a â­.
