@@ -81,19 +81,15 @@ The system also assigns a priority level to help businesses identify and focus o
 
 ### 3. Lead Analytics
 
-![Lead Analytics](docs/screenshots/analytics.png)
 
 ### 4. Lead Management
 
-![Lead Management](docs/screenshots/leads.png)
 
 ### 5. Lead Details and AI Insights
 
-![Lead Details and AI Insights](docs/screenshots/lead-details.png)
 
 ### 6. API Documentation
 
-![FastAPI Swagger API Documentation](docs/screenshots/api-docs.png)
 
 ---
 
