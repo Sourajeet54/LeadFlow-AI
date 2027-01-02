@@ -79,16 +79,12 @@ The system also assigns a priority level to help businesses identify and focus o
 
 ![Dashboard View 4](docs/screenshots/dashboard-4.png)
 
-### 3. Lead Analytics
 
 
-### 4. Lead Management
 
 
-### 5. Lead Details and AI Insights
 
 
-### 6. API Documentation
 
 
 ---
