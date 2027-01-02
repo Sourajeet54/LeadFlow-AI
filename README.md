@@ -1,4 +1,4 @@
-﻿# LeadFlow AI Intelligent CRM Automation System
+# LeadFlow AI Intelligent CRM Automation System
 
 An AI-powered CRM platform that automates lead qualification, scoring, prioritization, and notifications using Generative AI and workflow automation.
 
@@ -7,6 +7,10 @@ An AI-powered CRM platform that automates lead qualification, scoring, prioritiz
 [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Groq](https://img.shields.io/badge/AI-Groq-orange)](https://groq.com/)
 [![n8n](https://img.shields.io/badge/Automation-n8n-EA4B71?logo=n8n&logoColor=white)](https://n8n.io/)
+
+![LeadFlow AI live pipeline](docs/leadflow-live.svg)
+
+**[▶ Try the interactive demo](https://sourajeet54.github.io/LeadFlow-AI/leadflow-demo.html)** (simulated)
 
 **Live Application:** https://lead-flow-ai-ashen.vercel.app/
 
@@ -48,20 +52,15 @@ LeadFlow AI categorizes prospects based on their qualification score.
 
 | Score Range | Category |
 |---|---|
-| 75â€“100 | Hot |
-| 40â€“74 | Warm |
-| 0â€“39 | Cold |
+| 75–100 | Hot |
+| 40–74 | Warm |
+| 0–39 | Cold |
 
 The system also assigns a priority level to help businesses identify and focus on important opportunities.
 
 ---
 
 ## Screenshots
-
-### 1. Dashboard Overview
-
-
-### 2. Dashboard Views
 
 **Dashboard View 1**
 
@@ -78,14 +77,6 @@ The system also assigns a priority level to help businesses identify and focus o
 **Dashboard View 4**
 
 ![Dashboard View 4](docs/screenshots/dashboard-4.png)
-
-
-
-
-
-
-
-
 
 ---
 
@@ -124,42 +115,39 @@ flowchart TD
 
 ```text
 LeadFlow-AI/
-â”‚
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ app/
-â”‚   â”‚   â”œâ”€â”€ ai.py
-â”‚   â”‚   â”œâ”€â”€ main.py
-â”‚   â”‚   â”œâ”€â”€ database/
-â”‚   â”‚   â”‚   â”œâ”€â”€ connection.py
-â”‚   â”‚   â”‚   â””â”€â”€ models.py
-â”‚   â”‚   â””â”€â”€ routers/
-â”‚   â”‚       â””â”€â”€ leads.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ requirements.txt
-â”‚   â””â”€â”€ test_db.py
-â”‚
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ public/
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ App.jsx
-â”‚       â”œâ”€â”€ App.css
-â”‚       â”œâ”€â”€ index.css
-â”‚       â””â”€â”€ main.jsx
-â”‚
-â”œâ”€â”€ docs/
-â”‚   â””â”€â”€ screenshots/
-â”‚       â”œâ”€â”€ dashboard.png
-â”‚       â”œâ”€â”€ dashboard-1.png
-â”‚       â”œâ”€â”€ dashboard-2.png
-â”‚       â”œâ”€â”€ dashboard-3.png
-â”‚       â”œâ”€â”€ dashboard-4.png
-â”‚       â”œâ”€â”€ analytics.png
-â”‚       â”œâ”€â”€ leads.png
-â”‚       â”œâ”€â”€ lead-details.png
-â”‚       â””â”€â”€ api-docs.png
-â”‚
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+│
+├── backend/
+│   ├── app/
+│   │   ├── ai.py
+│   │   ├── main.py
+│   │   ├── database/
+│   │   │   ├── connection.py
+│   │   │   └── models.py
+│   │   └── routers/
+│   │       └── leads.py
+│   │
+│   ├── requirements.txt
+│   └── test_db.py
+│
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── App.jsx
+│       ├── App.css
+│       ├── index.css
+│       └── main.jsx
+│
+├── docs/
+│   ├── leadflow-live.svg
+│   ├── leadflow-demo.html
+│   └── screenshots/
+│       ├── dashboard-1.png
+│       ├── dashboard-2.png
+│       ├── dashboard-3.png
+│       └── dashboard-4.png
+│
+├── .gitignore
+└── README.md
 ```
 
 ## Getting Started
@@ -317,4 +305,4 @@ For production deployment, configure the required environment variables securely
 
 ---
 
-If you find this project useful, consider giving the repository a â­.
+If you find this project useful, consider giving the repository a ⭐.
